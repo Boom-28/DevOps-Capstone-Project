@@ -1,6 +1,5 @@
 pipeline {
     agent any
-
     environment {
         GIT_REPO_URL           = 'https://github.com/Boom-28/DevOps-Capstone-Project.git'
         GIT_BRANCH              = 'main'
@@ -15,19 +14,14 @@ pipeline {
         SSH_CREDENTIALS_ID      = 'workerkey'                           
         APP_HOST_PORT            = '8081'                               
     }
-
-
     triggers {
         githubPush()
     }
-
     options {
         timestamps()
         buildDiscarder(logRotator(numToKeepStr: '10'))
     }
-
     stages {
-
         stage('Checkout') {
             steps {
                 git branch: "${GIT_BRANCH}",
@@ -35,7 +29,6 @@ pipeline {
                     credentialsId: "${GIT_CREDENTIALS_ID}"
             }
         }
-
         stage('Install Dependencies') {
             steps {
                 dir('backend') {
@@ -43,7 +36,6 @@ pipeline {
                 }
             }
         }
-
         stage('Test') {
             steps {
                 dir('backend') {
@@ -51,7 +43,6 @@ pipeline {
                 }
             }
         }
-
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv('sonar') {
@@ -59,7 +50,6 @@ pipeline {
                 }
             }
         }
-
         stage('Quality Gate') {
             steps {
                 timeout(time: 5, unit: 'MINUTES') {
@@ -67,57 +57,52 @@ pipeline {
                 }
             }
         }
-
         stage('Build Docker Image') {
             steps {
-                sh "docker build -t ${FULL_IMAGE} -t ${LATEST_IMAGE} ."
+                sh 'docker build -t "$FULL_IMAGE" -t "$LATEST_IMAGE" .'
             }
         }
-
         stage('Push Docker Image') {
             steps {
-                sh """
-                    echo \$DOCKERHUB_CREDENTIALS_PSW | docker login -u \$DOCKERHUB_CREDENTIALS_USR --password-stdin
-                    docker push ${FULL_IMAGE}
-                    docker push ${LATEST_IMAGE}
+                sh '''
+                    echo "$DOCKERHUB_CREDENTIALS_PSW" | docker login -u "$DOCKERHUB_CREDENTIALS_USR" --password-stdin
+                    docker push "$FULL_IMAGE"
+                    docker push "$LATEST_IMAGE"
                     docker logout
-                """
+                '''
             }
         }
-
         stage('Deploy to App EC2') {
             steps {
                 sshagent(credentials: [SSH_CREDENTIALS_ID]) {
-                    sh """
-                        ssh -o StrictHostKeyChecking=no ${DEPLOY_HOST} '
-                            docker pull ${FULL_IMAGE} &&
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no "$DEPLOY_HOST" "
+                            docker pull '"$FULL_IMAGE"' &&
                             docker stop task-tracker || true &&
                             docker rm task-tracker || true &&
                             docker run -d --name task-tracker \
                                 --restart unless-stopped \
-                                -p ${APP_HOST_PORT}:3000 \
-                                ${FULL_IMAGE}
-                        '
-                    """
+                                -p '"$APP_HOST_PORT"':3000 \
+                                '"$FULL_IMAGE"'
+                        "
+                    '''
                 }
             }
         }
-
         stage('Smoke Test') {
             steps {
                 sshagent(credentials: [SSH_CREDENTIALS_ID]) {
-                    sh """
-                        ssh -o StrictHostKeyChecking=no ${DEPLOY_HOST} \
-                            'curl -sf http://localhost:${APP_HOST_PORT}/health'
-                    """
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no "$DEPLOY_HOST" \
+                            "curl -sf http://localhost:$APP_HOST_PORT/health"
+                    '''
                 }
             }
         }
     }
-
     post {
         success {
-            echo "Pipeline succeeded: ${FULL_IMAGE} deployed to ${DEPLOY_HOST} on port ${APP_HOST_PORT}"
+            echo "Pipeline succeeded: deployed to app EC2 on port ${APP_HOST_PORT}"
         }
         failure {
             echo "Pipeline failed - check the stage logs above."
