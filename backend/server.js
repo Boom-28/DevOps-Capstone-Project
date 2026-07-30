@@ -41,7 +41,24 @@ app.use((req, res, next) => {
 });
 
 // ---- Middleware ----
-app.use(helmet());
+app.use(
+  helmet({
+    // The app is served over plain HTTP in this deployment (no TLS
+    // termination in front of it). Helmet's default CSP includes
+    // "upgrade-insecure-requests", which tells the BROWSER to silently
+    // rewrite every sub-resource request (CSS/JS/images) from http:// to
+    // https://. With no certificate on the server, those upgraded
+    // requests fail with ERR_SSL_PROTOCOL_ERROR — breaking the page
+    // even though the server itself is working fine. Disabling just
+    // this one directive keeps all of Helmet's other protective headers.
+    contentSecurityPolicy: {
+      directives: {
+        ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+        "upgrade-insecure-requests": null,
+      },
+    },
+  })
+);
 app.use(cors());
 app.use(express.json());
 app.use(morgan("combined"));
