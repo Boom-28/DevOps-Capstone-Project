@@ -1,0 +1,14 @@
+# Example crontab for the App EC2 instance.
+# Install with: crontab scripts/crontab.example
+# (edit the paths below to match your actual deployment directory —
+#  e.g. /home/ubuntu/DevOps-Capstone-Project if you cloned into $HOME)
+
+# Backup container logs / app data every day at 2:00 AM.
+# S3_BACKUP_BUCKET is set inline here because cron jobs don't inherit
+# your interactive shell's environment variables. Omit the
+# S3_BACKUP_BUCKET=... prefix entirely if you only want local backups
+# (no S3 upload) — backup.sh already handles that case gracefully.
+0 2 * * * S3_BACKUP_BUCKET=your-bucket-name /home/ubuntu/DevOps-Capstone-Project/scripts/backup.sh >> /var/log/capstone-backup.log 2>&1
+
+# Clean up oversized logs and dangling Docker resources every day at 3:30 AM
+30 3 * * * /home/ubuntu/DevOps-Capstone-Project/scripts/cleanup-logs.sh >> /var/log/capstone-cleanup.log 2>&1

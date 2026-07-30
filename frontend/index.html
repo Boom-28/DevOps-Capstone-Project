@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DevOps Task Tracker</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🚀 DevOps Task Tracker</h1>
+      <p class="subtitle">Node.js + Express backend · Vanilla JS frontend · Dockerized · CI/CD via Jenkins</p>
+    </header>
+
+    <main>
+      <form id="task-form">
+        <input type="text" id="task-input" placeholder="Add a new task..." autocomplete="off" required />
+        <button type="submit">Add Task</button>
+      </form>
+
+      <ul id="task-list"></ul>
+
+      <div class="status-bar">
+        <span id="task-count">0 tasks</span>
+        <span id="api-status" class="status-pill">checking backend…</span>
+      </div>
+    </main>
+
+    <footer>
+      <p>Capstone Project — End-to-End DevOps Pipeline</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
