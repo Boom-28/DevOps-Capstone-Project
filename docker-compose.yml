@@ -1,16 +1,5 @@
-version: "3.8"
 
 services:
-  app:
-    build: .
-    image: boom04/devops-capstone-task-tracker:local
-    container_name: task-tracker
-    ports:
-      - "3000:3000"
-    restart: unless-stopped
-    networks:
-      - capstone-net
-
   node-exporter:
     image: prom/node-exporter:latest
     container_name: node-exporter
@@ -30,7 +19,6 @@ services:
       - "9090:9090"
     restart: unless-stopped
     depends_on:
-      - app
       - node-exporter
     networks:
       - capstone-net
