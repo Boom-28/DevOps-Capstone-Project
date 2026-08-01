@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
-#
-# deploy.sh - Pulls the latest image and (re)starts the task-tracker
-# container on the App EC2 instance. Called by Jenkins over SSH, or
-# manually for local testing.
-#
-# Usage: IMAGE=boom04/devops-capstone-task-tracker:latest ./deploy.sh
+
 
 set -euo pipefail
 
